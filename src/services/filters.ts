@@ -69,9 +69,6 @@ export async function applyRelativeSizeFilter(trade: Trade): Promise<FilterResul
     return {
       passed: true,
       reasons: ['No recent trades for comparison, assuming significant'],
-      context: {
-        tradePctOfVolume: undefined,
-      },
     };
   }
 
@@ -114,19 +111,41 @@ export async function applyRelativeSizeFilter(trade: Trade): Promise<FilterResul
 }
 
 export async function applyEarlyMarketFilter(trade: Trade): Promise<FilterResult> {
-  const metadata = await getOrFetchMarketMetadata(trade.conditionId);
+  const pool = getPool();
 
-  if (!metadata) {
+  // Query markets table directly first
+  const marketResult = await pool.query(
+    'SELECT liquidity, volume, resolved FROM markets WHERE condition_id = $1 LIMIT 1',
+    [trade.conditionId]
+  );
+
+  let liquidity: number | undefined;
+  let volume: number | undefined;
+  let resolved: boolean | undefined;
+
+  if (marketResult.rows.length > 0) {
+    const row = marketResult.rows[0];
+    liquidity = row.liquidity !== null ? parseFloat(row.liquidity) : undefined;
+    volume = row.volume !== null ? parseFloat(row.volume) : undefined;
+    resolved = row.resolved;
+  } else {
+    // Fall back to existing behavior if not found in markets table
+    const metadata = await getOrFetchMarketMetadata(trade.conditionId);
+    if (metadata) {
+      liquidity = metadata.liquidity;
+      volume = metadata.volume;
+      resolved = metadata.resolved;
+    }
+  }
+
+  // If no metadata available at all, proceed
+  if (liquidity === undefined && volume === undefined) {
     return {
       passed: true,
       reasons: ['Market metadata unavailable, proceeding'],
-      context: {
-        marketLiquidity: undefined,
-      },
     };
   }
 
-  const pool = getPool();
   const firstTradeResult = await pool.query(
     'SELECT event_time FROM trades WHERE condition_id = $1 ORDER BY event_time ASC LIMIT 1',
     [trade.conditionId]
@@ -138,7 +157,7 @@ export async function applyEarlyMarketFilter(trade: Trade): Promise<FilterResult
       reasons: ['First trade in market'],
       context: {
         marketAgeHours: 0,
-        marketLiquidity: metadata?.liquidity,
+        marketLiquidity: liquidity,
       },
     };
   }
@@ -148,8 +167,8 @@ export async function applyEarlyMarketFilter(trade: Trade): Promise<FilterResult
     (1000 * 60 * 60 * 24);
   const isYoungMarket = marketAge < 7;
 
-  const hasLowLiquidity = metadata.liquidity !== undefined && metadata.liquidity < 100000;
-  const hasLowVolume = metadata.volume !== undefined && metadata.volume < 500000;
+  const hasLowLiquidity = liquidity !== undefined && liquidity < 100000;
+  const hasLowVolume = volume !== undefined && volume < 500000;
 
   const tradeCountResult = await pool.query(
     'SELECT COUNT(*) as trade_count FROM trades WHERE condition_id = $1 AND event_time <= $2',
@@ -171,7 +190,7 @@ export async function applyEarlyMarketFilter(trade: Trade): Promise<FilterResult
       ],
       context: {
         marketAgeHours: marketAge * 24,
-        marketLiquidity: metadata?.liquidity,
+        marketLiquidity: liquidity,
       },
     };
   }
@@ -185,7 +204,7 @@ export async function applyEarlyMarketFilter(trade: Trade): Promise<FilterResult
     ],
     context: {
       marketAgeHours: marketAge * 24,
-      marketLiquidity: metadata?.liquidity,
+      marketLiquidity: liquidity,
     },
   };
 }
