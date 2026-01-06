@@ -9,6 +9,10 @@ dist/
 .env.*
 !.env.example
 
+# Keep setup files
+!setup.sh
+!setup.bat
+
 # IDE
 .vscode/
 .idea/

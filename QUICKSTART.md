@@ -1,11 +1,33 @@
 # Quick Start Guide
 
-## Setup Steps
+## First Time Setup
+
+If you just cloned this project to a new machine, run the automated setup:
+
+**Mac/Linux/Git Bash:**
+```bash
+./setup.sh
+```
+
+**Windows Command Prompt:**
+```cmd
+setup.bat
+```
+
+This will install dependencies, create config files, and start the database.
+
+Then proceed to **Step 1** below.
+
+---
+
+## Manual Setup Steps
 
 ### 1. Configure Environment
 
-Copy the example environment file and edit it:
+Edit `.env` (created by setup script, or copy from `.env.example`):
+
 ```bash
+# If .env doesn't exist
 cp .env.example .env
 ```
 
@@ -14,6 +36,8 @@ Edit `.env` and set:
 - Your email address in `EMAIL_TO` (defaults to lots2blox@gmail.com)
 - Adjust thresholds if needed
 
+**Gmail users:** Generate an app-specific password at https://support.google.com/accounts/answer/185833
+
 ### 2. Start Database
 
 ```bash
@@ -21,6 +45,11 @@ npm run db:up
 ```
 
 Wait a few seconds for PostgreSQL to initialize. The schema will be auto-loaded.
+
+**Verify database is ready:**
+```bash
+npm run db:check
+```
 
 ### 3. Run the Application
 

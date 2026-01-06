@@ -9,7 +9,10 @@
     "dev": "ts-node src/index.ts",
     "db:up": "docker-compose up -d",
     "db:down": "docker-compose down",
-    "db:logs": "docker-compose logs -f postgres"
+    "db:logs": "docker-compose logs -f postgres",
+    "db:reset": "docker-compose down -v && docker-compose up -d",
+    "db:check": "node check-db.js",
+    "setup": "node -e \"console.log('Run ./setup.sh (Mac/Linux) or setup.bat (Windows)')\""
   },
   "keywords": ["polymarket", "market-intelligence", "monitoring"],
   "author": "",

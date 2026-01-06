@@ -23,39 +23,72 @@ A monitoring system that analyzes Polymarket trading activity and identifies sta
 - Docker and Docker Compose
 - SMTP credentials for email notifications
 
-## Installation
+## Quick Setup for New Machines
 
-1. Clone the repository
-2. Install dependencies:
+If you're cloning this project to a new machine (laptop, tablet, etc.), follow these steps:
+
+### Prerequisites
+- Node.js 18+ ([download](https://nodejs.org/))
+- Docker Desktop ([download](https://docs.docker.com/get-docker/))
+
+### Automated Setup
+
+**On Mac/Linux/Git Bash:**
+```bash
+./setup.sh
+```
+
+**On Windows (Command Prompt):**
+```cmd
+setup.bat
+```
+
+The setup script will install dependencies, create config files, and start the database.
+
+### Manual Setup
+
+If the automated script doesn't work:
+
+1. **Install dependencies:**
 ```bash
 npm install
 ```
 
-3. Copy `.env.example` to `.env` and configure:
+2. **Configure environment:**
 ```bash
 cp .env.example .env
+# Edit .env with your SMTP credentials
 ```
 
-4. Edit `.env` with your configuration (database, SMTP, etc.)
-
-## Database Setup
-
-Start the PostgreSQL database:
+3. **Start database:**
 ```bash
 npm run db:up
+# Wait 10 seconds for initialization
 ```
 
-The database schema will be automatically initialized on first startup.
-
-To stop the database:
+4. **Verify database:**
 ```bash
-npm run db:down
+npm run db:check
 ```
 
-To view database logs:
+5. **Run application:**
 ```bash
-npm run db:logs
+npm run dev
 ```
+
+See [SETUP.md](SETUP.md) for detailed setup instructions and troubleshooting.
+
+## Database Commands
+
+| Command | Description |
+|---------|-------------|
+| `npm run db:up` | Start PostgreSQL database |
+| `npm run db:down` | Stop database (keeps data) |
+| `npm run db:reset` | Reset database (deletes all data) |
+| `npm run db:logs` | View database logs |
+| `npm run db:check` | Verify database connection |
+
+The database schema is automatically initialized from `src/db/schema.sql` on first startup.
 
 ## Running the Application
 

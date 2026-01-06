@@ -1,0 +1,52 @@
+feat: Add portable setup system for easy deployment to new machines
+
+## Problem
+Project was difficult to set up on new machines (tablets, laptops) because:
+- No .env.example template
+- No automated setup process
+- Database required manual Docker configuration
+- Documentation didn't clearly explain first-time setup
+
+## Solution
+Added comprehensive setup tools and documentation:
+
+### New Files
+- `setup.sh` - Automated setup script for Mac/Linux/Git Bash
+- `setup.bat` - Automated setup script for Windows
+- `SETUP.md` - Detailed setup guide with troubleshooting
+- `TROUBLESHOOTING.md` - Comprehensive troubleshooting guide
+- `check-db.js` - Database connection verification script
+- `.gitattributes` - Ensures proper line endings for shell scripts
+
+### Enhanced Files
+- `README.md` - Added quick setup section referencing new tools
+- `QUICKSTART.md` - Added first-time setup instructions
+- `package.json` - Added new npm scripts:
+  - `npm run db:check` - Verify database connection
+  - `npm run db:reset` - Reset database completely
+  - `npm run setup` - Show setup instructions
+
+### Features
+- Automated dependency checking (Node.js, Docker)
+- Automatic .env creation from template
+- Database initialization with health checks
+- Clear error messages with troubleshooting hints
+- Cross-platform support (Windows, Mac, Linux)
+
+## Usage
+New users can now clone and run:
+```bash
+./setup.sh        # Mac/Linux
+# or
+setup.bat         # Windows
+```
+
+Then edit `.env` and run `npm run dev`
+
+## Benefits
+- 5-minute setup on any machine
+- Clear error messages guide users to solutions
+- Database health check script (`npm run db:check`)
+- Comprehensive documentation for troubleshooting
+- Works seamlessly across different development machines
+
